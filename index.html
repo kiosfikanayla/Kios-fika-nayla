@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>KASIR PRO — Kios Fika Nayla</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{
+  --primary:#0F3D8C;
+  --primary-dark:#0A2C66;
+  --primary-light:#2E63C7;
+  --green:#16A34A;
+  --green-dark:#0F7C39;
+  --bg:#EEF3FB;
+  --card:#FFFFFF;
+  --text:#152238;
+  --text-soft:#5B6B85;
+  --border:#DFE7F4;
+  --danger:#DC2626;
+  --warn:#D97706;
+  --radius:18px;
+  --shadow:0 8px 24px rgba(15,61,140,.10),0 2px 6px rgba(15,61,140,.06);
+  --shadow-lg:0 16px 40px rgba(15,61,140,.18);
+  --nav-h:72px;
+  --sidebar-w:250px;
+}
+[data-theme="dark"]{
+  --bg:#0B1424;
+  --card:#101B30;
+  --text:#EAF1FF;
+  --text-soft:#8FA2C4;
+  --border:#1E2C48;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Inter',Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  transition:background .25s ease,color .25s ease;
+}
+img,svg{display:block;}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;background:none;color:inherit;}
+input,select{font-family:inherit;color:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+
+/* ---------- LAYOUT ---------- */
+.app{display:flex;min-height:100vh;}
+.sidebar{
+  width:var(--sidebar-w);
+  background:linear-gradient(180deg,var(--primary-dark),var(--primary));
+  color:#fff;
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:50;
+  box-shadow:4px 0 24px rgba(0,0,0,.15);
+}
+.brand{padding:26px 22px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.12);}
+.brand-icon{
+  width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green-dark));
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);
+  flex-shrink:0;
+}
+.brand-text b{display:block;font-size:17px;letter-spacing:.5px;font-weight:800;}
+.brand-text span{display:block;font-size:11px;color:#B9CBEF;letter-spacing:.5px;}
+.nav-list{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
+  color:#CFDDF7;font-size:14.5px;font-weight:600;transition:.18s;
+}
+.nav-item .ic{width:20px;text-align:center;font-size:17px;}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+.nav-item.active{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.sidebar-foot{padding:16px 18px 22px;border-top:1px solid rgba(255,255,255,.12);}
+.sidebar-foot .seller{font-size:12px;color:#B9CBEF;line-height:1.5;}
+.sidebar-foot .seller b{color:#fff;display:block;font-size:13.5px;}
+
+.main{flex:1;margin-left:var(--sidebar-w);min-height:100vh;padding-bottom:40px;}
+.topbar{
+  position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--border);
+  padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:var(--shadow);
+}
+.topbar h1{font-size:19px;font-weight:800;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.clock-box{
+  text-align:right;font-size:12px;color:var(--text-soft);line-height:1.35;
+}
+.clock-box b{display:block;font-size:14px;color:var(--text);}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;background:var(--bg);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:17px;transition:.15s;
+}
+.icon-btn:hover{background:var(--border);}
+.content{padding:22px 26px 90px;}
+
+/* bottom nav for mobile */
+.bottom-nav{
+  display:none;position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);
+  background:var(--card);border-top:1px solid var(--border);z-index:60;
+  box-shadow:0 -6px 20px rgba(0,0,0,.08);
+}
+.bottom-nav-inner{display:flex;height:100%;overflow-x:auto;}
+.bn-item{
+  flex:1 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-size:10.5px;font-weight:700;color:var(--text-soft);
+}
+.bn-item .ic{font-size:20px;}
+.bn-item.active{color:var(--green);}
+
+/* ---------- CARDS / COMMON ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:20px;}
+.grid{display:grid;gap:18px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr;}}
+
+.section{display:none;animation:fadeIn .25s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+h2.sec-title{font-size:20px;font-weight:800;margin-bottom:4px;}
+p.sec-sub{color:var(--text-soft);font-size:13px;margin-bottom:18px;}
+
+.stat-card{display:flex;align-items:center;gap:14px;}
+.stat-ic{
+  width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;flex-shrink:0;
+}
+.stat-card .v{font-size:22px;font-weight:800;}
+.stat-card .l{font-size:12px;color:var(--text-soft);font-weight:600;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 20px;border-radius:14px;font-weight:700;font-size:14px;
+  transition:.15s;white-space:nowrap;
+}
+.btn-primary{background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff;box-shadow:0 6px 16px rgba(15,61,140,.3);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,61,140,.4);}
+.btn-green{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.3);}
+.btn-green:hover{transform:translateY(-1px);}
+.btn-outline{background:var(--card);border:1.5px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--primary);}
+.btn-danger{background:linear-gradient(135deg,#EF4444,var(--danger));color:#fff;}
+.btn-block{width:100%;}
+.btn-lg{padding:16px 22px;font-size:15.5px;}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:10px;}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--text);font-size:14.5px;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--primary-light);background:var(--card);}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--text-soft);margin-bottom:6px;}
+.field{margin-bottom:14px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  text-align:left;padding:12px 10px;background:var(--bg);color:var(--text-soft);
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:800;
+  position:sticky;top:0;
+}
+tbody td{padding:12px 10px;border-bottom:1px solid var(--border);}
+tbody tr:hover{background:var(--bg);}
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;display:inline-block;}
+.badge-ok{background:#DCFCE7;color:#166534;}
+.badge-no{background:#FEE2E2;color:#991B1B;}
+[data-theme="dark"] .badge-ok{background:#0F3B22;color:#5DE896;}
+[data-theme="dark"] .badge-no{background:#3B0F0F;color:#FF9A9A;}
+
+/* ---------- KASIR ---------- */
+.kasir-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;}
+@media(max-width:1000px){.kasir-grid{grid-template-columns:1fr;}}
+.search-row{display:flex;gap:10px;margin-bottom:16px;}
+.search-row input{flex:1;}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:560px;overflow-y:auto;padding-right:4px;}
+.prod-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;transition:.15s;
+  display:flex;flex-direction:column;gap:6px;
+}
+.prod-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow);}
+.prod-card.disabled{opacity:.45;cursor:not-allowed;}
+.prod-thumb{
+  height:64px;border-radius:10px;background:linear-gradient(135deg,var(--primary-light),var(--primary));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;
+}
+.prod-name{font-size:13px;font-weight:700;line-height:1.25;min-height:33px;}
+.prod-price{font-size:13.5px;font-weight:800;color:var(--green-dark);}
+[data-theme="dark"] .prod-price{color:#4ADE80;}
+.prod-stock{font-size:10.5px;color:var(--text-soft);}
+
+.cart-list{max-height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;}
+.cart-item .ci-name{flex:1;font-size:13px;font-weight:700;}
+.cart-item .ci-price{font-size:11.5px;color:var(--text-soft);}
+.qty-box{display:flex;align-items:center;gap:6px;}
+.qty-box button{width:26px;height:26px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-weight:800;}
+.qty-box span{min-width:22px;text-align:center;font-weight:700;font-size:13px;}
+.ci-remove{color:var(--danger);font-size:16px;padding:4px;}
+.sum-row{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;color:var(--text-soft);}
+.sum-row.total{font-size:19px;font-weight:800;color:var(--text);border-top:1.5px dashed var(--border);margin-top:8px;padding-top:12px;}
+.sum-row.total b{color:var(--primary);}
+[data-theme="dark"] .sum-row.total b{color:#8FB4FF;}
+.pay-row{display:flex;gap:10px;margin-top:14px;}
+.kembalian-box{
+  margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#F0FDF4,#DCFCE7);
+  text-align:center;
+}
+[data-theme="dark"] .kembalian-box{background:linear-gradient(135deg,#0F2A1A,#123B22);}
+.kembalian-box .l{font-size:11.5px;color:var(--green-dark);font-weight:700;}
+[data-theme="dark"] .kembalian-box .l{color:#5DE896;}
+.kembalian-box .v{font-size:26px;font-weight:900;color:var(--green-dark);}
+[data-theme="dark"] .kembalian-box .v{color:#4ADE80;}
+
+/* Calculator */
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+.calc button{padding:14px 0;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-weight:700;font-size:15px;}
+.calc button:active{transform:scale(.95);}
+.calc .op{background:var(--primary-light);color:#fff;}
+.calc .eq{background:var(--green);color:#fff;}
+.calc .cl{background:var(--danger);color:#fff;}
+.calc-display{
+  background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;
+  text-align:right;font-size:22px;font-weight:800;margin-bottom:8px;min-height:52px;word-break:break-all;
+}
+
+/* Sawit hero result */
+.sawit-result{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:18px;padding:22px;color:#fff;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center;
+  box-shadow:var(--shadow-lg);
+}
+@media(max-width:640px){.sawit-result{grid-template-columns:1fr;}}
+.sawit-result .box .l{font-size:11.5px;color:#C7D8F5;font-weight:700;letter-spacing:.4px;}
+.sawit-result .box .v{font-size:24px;font-weight:900;margin-top:4px;}
+.sawit-result .box.total .v{color:#7CF0A4;font-size:28px;}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(10,20,40,.55);backdrop-filter:blur(2px);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.show{display:flex;}
+.modal{
+  background:var(--card);border-radius:20px;max-width:480px;width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);animation:pop .2s ease;
+}
+@keyframes pop{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:16px;font-weight:800;}
+.modal-body{padding:20px;}
+.modal-close{width:32px;height:32px;border-radius:10px;background:var(--bg);font-size:16px;}
+#scanReader{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:260px;}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(120px);
+  background:var(--text);color:var(--card);padding:13px 22px;border-radius:14px;font-size:13.5px;font-weight:700;
+  z-index:300;box-shadow:var(--shadow-lg);transition:transform .25s ease;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* Struk print */
+#strukArea{display:none;}
+.struk-paper{
+  width:280px;margin:0 auto;font-family:'Courier New',monospace;font-size:12px;color:#000;padding:10px;
+}
+.struk-paper .c{text-align:center;}
+.struk-paper hr{border:none;border-top:1px dashed #000;margin:6px 0;}
+.struk-paper .row{display:flex;justify-content:space-between;}
+.struk-paper b{font-weight:800;}
+
+@media print{
+  body *{visibility:hidden;}
+  #strukArea, #strukArea *{visibility:visible;}
+  #strukArea{display:block;position:absolute;top:0;left:0;width:100%;}
+}
+
+/* Toggle switch */
+.switch{position:relative;width:46px;height:26px;border-radius:20px;background:var(--border);flex-shrink:0;}
+.switch.on{background:var(--green);}
+.switch .dot{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.3);}
+.switch.on .dot{left:23px;}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-soft);}
+.empty-state .ic{font-size:38px;margin-bottom:8px;}
+
+/* Responsive: mobile */
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding-bottom:calc(var(--nav-h) + 20px);}
+  .bottom-nav{display:block;}
+  .content{padding:16px 14px 30px;}
+  .topbar{padding:14px 16px;}
+  .btn-lg{padding:15px 18px;}
+}
+.scan-flash-ok{animation:scanFlashOk .6s ease;}
+.scan-flash-err{animation:scanFlashErr .6s ease;}
+@keyframes scanFlashOk{
+  0%{border-color:var(--green);background:#DCFCE7;}
+  100%{border-color:var(--border);background:var(--bg);}
+}
+@keyframes scanFlashErr{
+  0%{border-color:var(--danger);background:#FEE2E2;}
+  100%{border-color:var(--border);background:var(--bg);}
+}
+
+/* ---- Modal PIN Admin ---- */
+#modalPin .modal{max-width:340px;}
+.pin-icon{
+  width:56px;height:56px;border-radius:16px;margin:4px auto 14px;
+  background:linear-gradient(135deg,var(--primary-light),var(--primary));
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  box-shadow:0 8px 20px rgba(15,61,140,.3);
+  animation:pinIconPop .35s ease;
+}
+@keyframes pinIconPop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+.pin-label{text-align:center;font-size:12.5px;color:var(--text-soft);font-weight:600;margin-bottom:16px;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:8px;}
+.pin-dot{
+  width:16px;height:16px;border-radius:50%;border:2px solid var(--border);
+  background:var(--bg);transition:.15s;
+}
+.pin-dot.filled{background:linear-gradient(135deg,var(--primary-light),var(--primary));border-color:var(--primary);transform:scale(1.1);}
+.pin-error{
+  text-align:center;color:var(--danger);font-size:12.5px;font-weight:700;
+  height:18px;margin:8px 0 4px;display:none;
+}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.pin-key{
+  aspect-ratio:1/1;border-radius:14px;background:var(--bg);border:1.5px solid var(--border);
+  font-size:19px;font-weight:800;color:var(--text);transition:.12s;display:flex;align-items:center;justify-content:center;
+}
+.pin-key:active{transform:scale(.93);}
+.pin-key:hover{border-color:var(--primary-light);}
+.pin-key.pin-key-del{color:#fff;background:linear-gradient(135deg,#EF4444,var(--danger));border-color:transparent;font-size:14px;}
+.pin-key.pin-key-ok{color:#fff;background:linear-gradient(135deg,var(--green),var(--green-dark));border-color:transparent;font-size:14px;}
+@keyframes pinShake{
+  10%,90%{transform:translateX(-2px);}
+  20%,80%{transform:translateX(4px);}
+  30%,50%,70%{transform:translateX(-8px);}
+  40%,60%{transform:translateX(8px);}
+}
+.pin-shake{animation:pinShake .5s cubic-bezier(.36,.07,.19,.97);}
+
+.category-pill{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.category-pill button{
+  padding:8px 16px;border-radius:20px;background:var(--bg);border:1.5px solid var(--border);font-size:12.5px;font-weight:700;
+}
+.category-pill button.active{background:var(--green);color:#fff;border-color:var(--green);}
+
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.small-note{font-size:11.5px;color:var(--text-soft);margin-top:4px;}
+
+.detect-banner{
+  background:#DCFCE7;color:#166534;padding:13px 15px;border-radius:14px;font-weight:800;font-size:13.5px;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+[data-theme="dark"] .detect-banner{background:#0F3B22;color:#5DE896;}
+.info-list{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--border);background:var(--card);}
+.info-row:last-child{border-bottom:none;}
+.info-row span{color:var(--text-soft);font-weight:600;}
+.info-row b{font-weight:800;}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">KP</div>
+      <div class="brand-text">
+        <b>KASIR PRO</b>
+        <span>KIOS FIKA NAYLA</span>
+      </div>
+    </div>
+    <nav class="nav-list" id="navList"></nav>
+    <div class="sidebar-foot">
+      <div class="seller"><b>Fika Nayla Tommo</b>Pemilik / Penjual</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="clock-box">
+          <b id="clockTime">--:--:--</b>
+          <span id="clockDate">-</span>
+        </div>
+        <button class="icon-btn" id="syncStatus" title="Status Sinkronisasi">🔄</button>
+        <button class="icon-btn" id="themeToggle" title="Mode Gelap/Terang">🌙</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="section" id="sec-dashboard">
+        <h2 class="sec-title">Selamat Datang 👋</h2>
+        <p class="sec-sub">Ringkasan toko hari ini</p>
+
+        <div class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,var(--primary-light),var(--primary));">🏪</div>
+            <div><div class="v" id="d-toko">KIOS FIKA NAYLA</div><div class="l">Nama Toko</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,var(--green),var(--green-dark));">👤</div>
+            <div><div class="v">Fika Nayla Tommo</div><div class="l">Pemilik / Penjual</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#F59E0B,#D97706);">📅</div>
+            <div><div class="v" id="d-date">-</div><div class="l">Tanggal Hari Ini</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);">⏰</div>
+            <div><div class="v" id="d-time">-</div><div class="l">Jam Sekarang</div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#22C55E,#15803D);">💰</div>
+            <div><div class="v" id="d-omsetKasir">Rp 0</div><div class="l">Omset Kasir Hari Ini</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);">🌴</div>
+            <div><div class="v" id="d-omsetSawit">Rp 0</div><div class="l">Total Timbangan Sawit Hari Ini</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#F43F5E,#BE123C);">🧾</div>
+            <div><div class="v" id="d-trxKasir">0</div><div class="l">Transaksi Kasir Hari Ini</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#F97316,#C2410C);">📦</div>
+            <div><div class="v" id="d-stokBarang">0</div><div class="l">Total Item Barang</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= KASIR ================= -->
+      <section class="section" id="sec-kasir">
+        <h2 class="sec-title">Kasir</h2>
+        <p class="sec-sub">Pilih barang, kelola keranjang, dan proses pembayaran</p>
+
+        <div class="kasir-grid">
+          <div>
+            <div class="card">
+              <div class="search-row">
+                <input type="text" id="kasirSearch" placeholder="🔍 Cari nama atau kode barang...">
+                <button class="btn btn-green" id="btnScan">📷 Scan</button>
+                <button class="btn btn-outline" id="btnCekBarang">📷 Cek Barang</button>
+              </div>
+              <div class="category-pill" id="catPills"></div>
+              <div class="prod-grid" id="prodGrid"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:16px;">
+              <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">🛒 Keranjang</h3>
+              <div class="cart-list" id="cartList"></div>
+              <div id="cartEmpty" class="empty-state" style="display:none;">
+                <div class="ic">🛒</div>Keranjang masih kosong
+              </div>
+              <div class="sum-row"><span>Subtotal</span><span id="sumSubtotal">Rp 0</span></div>
+              <div class="sum-row total"><span>Total</span><b id="sumTotal">Rp 0</b></div>
+
+              <div class="field" style="margin-top:14px;">
+                <label>Uang Bayar</label>
+                <input type="text" inputmode="numeric" id="uangBayar" placeholder="Contoh: 50000">
+              </div>
+              <div class="kembalian-box">
+                <div class="l">KEMBALIAN</div>
+                <div class="v" id="kembalianVal">Rp 0</div>
+              </div>
+              <div class="pay-row">
+                <button class="btn btn-outline btn-block" id="btnClearCart">🗑 Kosongkan</button>
+                <button class="btn btn-green btn-block btn-lg" id="btnBayar">✅ Bayar & Simpan</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">🧮 Kalkulator Kasir</h3>
+              <div class="calc-display" id="calcDisplay">0</div>
+              <div class="calc" id="calcPad"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BARANG ================= -->
+      <section class="section" id="sec-barang">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 class="sec-title">Manajemen Barang</h2>
+            <p class="sec-sub">Kelola stok dan data barang toko</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-outline" id="btnCekBarang2">📷 Cek Barang</button>
+            <button class="btn btn-green" id="btnTambahBarang">➕ Tambah Barang</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <input type="text" id="barangSearch" placeholder="🔍 Cari barang berdasarkan nama atau kode...">
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Kode Barcode</th><th>Nama Barang</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th>
+              </tr></thead>
+              <tbody id="barangTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TIMBANG SAWIT ================= -->
+      <section class="section" id="sec-sawit">
+        <h2 class="sec-title">Timbang Sawit</h2>
+        <p class="sec-sub">Form input timbangan buah sawit segar</p>
+
+        <div class="grid grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="field">
+              <label>Nama Lengkap Pemilik Sawit</label>
+              <input type="text" id="sw-pemilik" placeholder="Contoh: Budi Santoso">
+            </div>
+            <div class="field">
+              <label>Nama Petugas</label>
+              <input type="text" id="sw-petugas" value="Fika Nayla Tommo">
+            </div>
+            <div class="field">
+              <label>Nama Barang</label>
+              <input type="text" id="sw-barang" value="Buah Sawit Segar">
+            </div>
+            <div class="grid grid-2">
+              <div class="field">
+                <label>Berat Timbangan (Kg)</label>
+                <input type="text" inputmode="decimal" id="sw-berat" placeholder="Contoh: 125">
+              </div>
+              <div class="field">
+                <label>Harga Sawit / Kg</label>
+                <input type="text" inputmode="numeric" id="sw-harga" placeholder="Contoh: 2200">
+              </div>
+            </div>
+            <div class="small-note" id="sw-datetime">-</div>
+          </div>
+
+          <div>
+            <div class="sawit-result" style="margin-bottom:16px;">
+              <div class="box"><div class="l">BERAT</div><div class="v" id="sw-r-berat">0 Kg</div></div>
+              <div class="box"><div class="l">HARGA / KG</div><div class="v" id="sw-r-harga">Rp 0</div></div>
+              <div class="box total"><div class="l">TOTAL TERIMA</div><div class="v" id="sw-r-total">Rp 0</div></div>
+            </div>
+            <div class="card">
+              <div class="form-actions">
+                <button class="btn btn-green btn-lg" id="btnSimpanSawit">💾 Simpan Timbangan</button>
+                <button class="btn btn-primary btn-lg" id="btnCetakSawit">🖨 Cetak Struk</button>
+                <button class="btn btn-outline btn-lg" id="btnResetSawit">↺ Reset</button>
+              </div>
+              <p class="small-note">Nomor transaksi otomatis dibuat dengan format SWT-YYYYMMDD-XXX saat data disimpan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIWAYAT TIMBANGAN ================= -->
+      <section class="section" id="sec-riwayat">
+        <h2 class="sec-title">Riwayat Timbangan Sawit</h2>
+        <p class="sec-sub">Semua transaksi timbangan sawit tersimpan</p>
+
+        <div class="grid grid-3" style="margin-bottom:16px;">
+          <div class="card"><input type="text" id="rw-searchNama" placeholder="🔍 Cari nama pemilik..."></div>
+          <div class="card"><input type="date" id="rw-searchTanggal"></div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,var(--green),var(--green-dark));">Σ</div>
+            <div><div class="v" id="rw-totalHariIni">Rp 0</div><div class="l">Total Keseluruhan Hari Ini</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <button class="btn btn-primary" id="btnCetakSemua">🖨 Cetak Semua Riwayat</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>No</th><th>Nomor Transaksi</th><th>Tanggal</th><th>Jam</th><th>Pemilik</th>
+                <th>Berat (Kg)</th><th>Harga/Kg</th><th>Total Terima</th><th>Petugas</th><th>Aksi</th>
+              </tr></thead>
+              <tbody id="riwayatTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LAPORAN / DATA ================= -->
+      <section class="section" id="sec-data">
+        <h2 class="sec-title">Laporan & Data</h2>
+        <p class="sec-sub">Riwayat transaksi kasir serta backup/restore data</p>
+
+        <div class="grid grid-3" style="margin-bottom:16px;">
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,var(--primary-light),var(--primary));">🧾</div>
+            <div><div class="v" id="rp-trxKasir">0</div><div class="l">Total Transaksi Kasir</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,var(--green),var(--green-dark));">💵</div>
+            <div><div class="v" id="rp-omsetKasir">Rp 0</div><div class="l">Total Omset Kasir</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-ic" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);">🌴</div>
+            <div><div class="v" id="rp-omsetSawit">Rp 0</div><div class="l">Total Omset Sawit</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h3 style="font-size:15px;font-weight:800;">🧾 Riwayat Transaksi Kasir</h3>
+            <button class="btn btn-sm btn-danger" id="btnBersihkanRiwayatKasir">🧹 Bersihkan Semua Riwayat</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>No. Transaksi</th><th>Tanggal</th><th>Jam</th><th>Item</th><th>Total</th><th>Bayar</th><th>Kembalian</th><th>Aksi</th></tr></thead>
+              <tbody id="kasirTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">💾 Backup & Restore Data</h3>
+          <p class="small-note" style="margin-bottom:14px;">Backup seluruh data (barang, transaksi kasir, timbangan sawit) ke file JSON, atau pulihkan dari file backup.</p>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btnBackup">⬇ Backup Data (JSON)</button>
+            <button class="btn btn-outline" id="btnRestore">⬆ Restore Data (JSON)</button>
+            <input type="file" id="fileRestore" accept="application/json" style="display:none;">
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav"><div class="bottom-nav-inner" id="bottomNav"></div></nav>
+
+<!-- MODAL: Scan -->
+<div class="modal-bg" id="modalScan">
+  <div class="modal">
+    <div class="modal-head"><h3>📷 Scan Barcode</h3><button class="modal-close" data-close="modalScan">✕</button></div>
+    <div class="modal-body">
+      <div id="scanReader"></div>
+      <p class="small-note" style="margin-top:10px;">Arahkan kamera ke barcode barang. Izinkan akses kamera saat diminta browser. Pada mode kasir, kamera tetap menyala sehingga Anda bisa memindai beberapa barang berturut-turut.</p>
+      <button class="btn btn-danger btn-block btn-lg" id="btnSelesaiScan" style="margin-top:14px;">⏹ Selesai Scan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Tambah/Edit Barang -->
+<div class="modal-bg" id="modalBarang">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalBarangTitle">Tambah Barang</h3><button class="modal-close" data-close="modalBarang">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="bg-editKode">
+
+      <!-- STEP 1: input / scan kode barcode (mode tambah barang baru via scan) -->
+      <div id="bg-kodeEntry">
+        <div class="field">
+          <label>Kode Barcode</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="bg-kode" placeholder="Ketik atau scan kode barcode">
+            <button class="btn btn-primary" id="btnScanTambahBarang" style="flex-shrink:0;">📷 Scan</button>
+          </div>
+          <p class="small-note">Scan barcode dengan kamera HP, atau ketik manual lalu tekan Enter.</p>
+        </div>
+      </div>
+
+      <!-- STEP 2A: BARCODE BELUM ADA -> form barang baru -->
+      <div id="bg-formNew" style="display:none;">
+        <div class="field"><label>Nama Barang</label><input type="text" id="bgn-nama" placeholder="Contoh: Indomie Goreng"></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Harga</label><input type="text" inputmode="numeric" id="bgn-harga" placeholder="3500"></div>
+          <div class="field"><label>Stok</label><input type="text" inputmode="numeric" id="bgn-stok" placeholder="25"></div>
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <select id="bgn-kategori">
+            <option>Makanan</option><option>Minuman</option><option>Sembako</option><option>Snack</option><option>Rokok</option><option>Alat Pancing</option><option>Aksesoris Pancing</option><option>Elektronik</option><option>Lain-lain</option>
+          </select>
+        </div>
+        <button class="btn btn-green btn-block btn-lg" id="btnSimpanBarangBaru">💾 Simpan Barang Baru</button>
+      </div>
+
+      <!-- STEP 2B: BARCODE SUDAH ADA -> tambah stok / ubah harga -->
+      <div id="bg-formExisting" style="display:none;">
+        <div class="detect-banner">✅ Barang sudah terdeteksi</div>
+        <div class="info-list">
+          <div class="info-row"><span>Nama Barang</span><b id="bge-nama">-</b></div>
+          <div class="info-row"><span>Harga</span><b id="bge-harga">-</b></div>
+          <div class="info-row"><span>Kategori</span><b id="bge-kategori">-</b></div>
+          <div class="info-row"><span>Stok Saat Ini</span><b id="bge-stok">-</b></div>
+        </div>
+        <div class="field" id="bge-hargaBaruWrap" style="display:none;">
+          <label>Harga Baru</label><input type="text" inputmode="numeric" id="bge-hargaBaru" placeholder="Harga baru">
+        </div>
+        <div class="field">
+          <label>Tambah Stok</label>
+          <input type="text" inputmode="numeric" id="bge-tambahStok" placeholder="Contoh: 10">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-green" id="btnTambahStok">➕ Tambah Stok</button>
+          <button class="btn btn-primary" id="btnUbahHarga">✏️ Ubah Harga</button>
+          <button class="btn btn-outline" id="btnBatalBarang">❌ Batal</button>
+        </div>
+      </div>
+
+      <!-- MODE EDIT (dari ikon pensil di tabel) -->
+      <div id="bg-formEditFull" style="display:none;">
+        <div class="field"><label>Kode Barcode</label><input type="text" id="bge2-kode" disabled></div>
+        <div class="field"><label>Nama Barang</label><input type="text" id="bge2-nama" placeholder="Nama barang"></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Harga</label><input type="text" inputmode="numeric" id="bge2-harga" placeholder="Harga"></div>
+          <div class="field"><label>Stok</label><input type="text" inputmode="numeric" id="bge2-stok" placeholder="Stok"></div>
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <select id="bge2-kategori">
+            <option>Makanan</option><option>Minuman</option><option>Sembako</option><option>Snack</option><option>Rokok</option><option>Alat Pancing</option><option>Aksesoris Pancing</option><option>Elektronik</option><option>Lain-lain</option>
+          </select>
+        </div>
+        <button class="btn btn-green btn-block btn-lg" id="btnSimpanEditFull">💾 Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Cek Barang (hasil scan cek, tidak otomatis masuk keranjang) -->
+<div class="modal-bg" id="modalCekBarang">
+  <div class="modal">
+    <div class="modal-head"><h3>📷 Cek Barang</h3><button class="modal-close" data-close="modalCekBarang">✕</button></div>
+    <div class="modal-body" id="cekBarangBody"></div>
+  </div>
+</div>
+
+<!-- MODAL: Detail Transaksi Kasir (cetak manual dari sini) -->
+<div class="modal-bg" id="modalTrxDetail">
+  <div class="modal">
+    <div class="modal-head"><h3>🧾 Detail Transaksi</h3><button class="modal-close" data-close="modalTrxDetail">✕</button></div>
+    <div class="modal-body" id="trxDetailBody"></div>
+  </div>
+</div>
+
+<!-- MODAL: PIN Admin (untuk melindungi aksi edit/hapus riwayat transaksi) -->
+<div class="modal-bg" id="modalPin">
+  <div class="modal">
+    <div class="modal-head"><h3>🔒 Verifikasi Admin</h3><button class="modal-close" data-close="modalPin">✕</button></div>
+    <div class="modal-body">
+      <div class="pin-icon">🔑</div>
+      <div class="pin-label" id="pinActionLabel">Masukkan PIN admin</div>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-error" id="pinError">PIN salah</div>
+      <div class="pin-keypad">
+        <button class="pin-key" onclick="pinDigit('1')">1</button>
+        <button class="pin-key" onclick="pinDigit('2')">2</button>
+        <button class="pin-key" onclick="pinDigit('3')">3</button>
+        <button class="pin-key" onclick="pinDigit('4')">4</button>
+        <button class="pin-key" onclick="pinDigit('5')">5</button>
+        <button class="pin-key" onclick="pinDigit('6')">6</button>
+        <button class="pin-key" onclick="pinDigit('7')">7</button>
+        <button class="pin-key" onclick="pinDigit('8')">8</button>
+        <button class="pin-key" onclick="pinDigit('9')">9</button>
+        <button class="pin-key pin-key-del" onclick="pinDigit('del')">Hapus</button>
+        <button class="pin-key" onclick="pinDigit('0')">0</button>
+        <button class="pin-key pin-key-ok" onclick="pinDigit('ok')">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Riwayat Transaksi Kasir (dilindungi sandi admin) -->
+<div class="modal-bg" id="modalEditTrx">
+  <div class="modal">
+    <div class="modal-head"><h3>✏️ Edit Transaksi</h3><button class="modal-close" data-close="modalEditTrx">✕</button></div>
+    <div class="modal-body">
+      <div class="info-list" style="margin-bottom:12px;">
+        <div class="info-row"><span>No. Transaksi</span><b id="et-noTrx">-</b></div>
+      </div>
+      <div id="et-itemsWrap"></div>
+      <div class="field" style="margin-top:14px;">
+        <label>Uang Bayar</label>
+        <input type="text" inputmode="numeric" id="et-bayar" placeholder="Contoh: 50000">
+      </div>
+      <div class="info-list" style="margin-top:10px;">
+        <div class="info-row"><span>Total</span><b id="et-total">Rp 0</b></div>
+        <div class="info-row"><span>Kembalian</span><b id="et-kembalian">Rp 0</b></div>
+      </div>
+      <p class="small-note" style="margin:10px 0;">Catatan: perubahan di sini tidak otomatis menyesuaikan stok barang. Periksa stok secara manual di menu Barang bila perlu.</p>
+      <div class="form-actions">
+        <button class="btn btn-green btn-block btn-lg" id="btnSimpanEditTrx">💾 Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Struk cetak (hidden, shown only via print) -->
+<div id="strukArea"></div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ============================================================
+   FIREBASE INIT (Firestore sebagai database utama)
+   ============================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+  onSnapshot, query, orderBy, serverTimestamp, writeBatch, getDoc,
+  enableIndexedDbPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAjfa3UMfleK2yw9Bo5YomqjHZO-fpBXXY",
+  authDomain: "kasirprokiosfikanayla.firebaseapp.com",
+  projectId: "kasirprokiosfikanayla",
+  storageBucket: "kasirprokiosfikanayla.firebasestorage.app",
+  messagingSenderId: "434261599708",
+  appId: "1:434261599708:web:250188c7740351d39fdb19"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+/* Mode offline: cache Firestore aktif -> aplikasi tetap bisa dipakai tanpa internet,
+   lalu otomatis sinkron begitu koneksi kembali. */
+enableIndexedDbPersistence(db).catch((err)=>{
+  if(err.code==='failed-precondition'){
+    console.warn('Persistence offline hanya aktif di satu tab. Tab lain tetap online-only.');
+  }else if(err.code==='unimplemented'){
+    console.warn('Browser ini tidak mendukung penyimpanan offline Firestore.');
+  }
+});
+
+const colProducts = collection(db,'products');
+const colTransactions = collection(db,'transactions');
+const colPalmTransactions = collection(db,'palm_transactions');
+const refSettings = doc(db,'settings','main');
+
+/* ===================== STATE (mirror lokal dari Firestore) ===================== */
+let barangList=[];   // {kode,nama,harga,stok,kategori}
+let trxList=[];       // {id,noTransaksi,items,total,bayar,kembalian,tanggal,jam,isoDate}
+let sawitList=[];     // {id,noTransaksi,pemilik,petugas,namaBarang,berat,harga,total,tanggal,jam,isoDate}
+let settings={storeName:'KIOS FIKA NAYLA',sellerName:'Fika Nayla Tommo',theme:'light'};
+
+/* ===================== HELPERS ===================== */
+function formatRupiah(n){
+  n=Math.round(Number(n)||0);
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+function parseNum(str){
+  if(str===null||str===undefined) return 0;
+  const cleaned=String(str).replace(/[^\d]/g,'');
+  return cleaned?parseInt(cleaned,10):0;
+}
+/* Format Rupiah real-time saat pengguna mengetik di kolom harga.
+   Nilai yang tersimpan di value input tetap bisa dibaca murni via parseNum(). */
+function liveRupiahFormat(e){
+  const el=e.target;
+  const digits=String(el.value).replace(/[^\d]/g,'');
+  el.value=digits?formatRupiah(parseInt(digits,10)):'';
+}
+function attachLiveRupiah(id){
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('input',liveRupiahFormat);
+}
+['bgn-harga','bge-hargaBaru','bge2-harga','uangBayar','sw-harga'].forEach(attachLiveRupiah);
+function pad(n){return n.toString().padStart(2,'0');}
+function todayStr(){
+  const d=new Date();
+  const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  return `${hari[d.getDay()]}, ${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+}
+function todayYMD(){
+  const d=new Date();
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+}
+function nowTime(){
+  const d=new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function fmtTanggalJam(dateObj){
+  return {tanggal:formatTanggalFromDate(dateObj),jam:`${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`};
+}
+function formatTanggalFromDate(d){
+  const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  return `${hari[d.getDay()]}, ${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+/* Sandi admin untuk melindungi aksi edit/hapus riwayat transaksi kasir (modal PIN, bukan prompt browser) */
+const ADMIN_PIN='231116';
+let pinEntered='';
+let pinResolve=null;
+function requestAdminPin(actionLabel){
+  return new Promise((resolve)=>{
+    pinResolve=resolve;
+    pinEntered='';
+    document.getElementById('pinActionLabel').textContent=actionLabel?('Masukkan PIN admin untuk '+actionLabel):'Masukkan PIN admin';
+    document.getElementById('pinError').style.display='none';
+    renderPinDots();
+    openModal('modalPin');
+  });
+}
+window.pinDigit=(val)=>{
+  if(val==='del'){ pinEntered=pinEntered.slice(0,-1); renderPinDots(); return; }
+  if(val==='ok'){ checkAdminPin(); return; }
+  if(pinEntered.length>=6) return;
+  pinEntered+=String(val);
+  renderPinDots();
+  if(pinEntered.length===6) checkAdminPin();
+};
+function renderPinDots(){
+  document.querySelectorAll('#pinDots .pin-dot').forEach((d,i)=>{
+    d.classList.toggle('filled', i<pinEntered.length);
+  });
+}
+function checkAdminPin(){
+  if(pinEntered===ADMIN_PIN){
+    const resolve=pinResolve; pinResolve=null;
+    pinEntered='';
+    closeModal('modalPin');
+    if(resolve) resolve(true);
+  }else{
+    document.getElementById('pinError').style.display='block';
+    pinEntered='';
+    renderPinDots();
+    const modalEl=document.querySelector('#modalPin .modal');
+    modalEl.classList.remove('pin-shake');
+    void modalEl.offsetWidth;
+    modalEl.classList.add('pin-shake');
+    vibrateShort(120);
+  }
+}
+function genSawitId(){
+  const ymd=todayYMD();
+  const todayItems=sawitList.filter(s=>s.noTransaksi && s.noTransaksi.includes('SWT-'+ymd));
+  const num=(todayItems.length+1).toString().padStart(3,'0');
+  return `SWT-${ymd}-${num}`;
+}
+function genKasirId(){
+  const ymd=todayYMD();
+  const todayItems=trxList.filter(t=>t.noTransaksi && t.noTransaksi.includes('INV-'+ymd));
+  const num=(todayItems.length+1).toString().padStart(3,'0');
+  return `INV-${ymd}-${num}`;
+}
+function isSameDay(dateObjIso){
+  if(!dateObjIso) return false;
+  const d=new Date(dateObjIso);
+  const now=new Date();
+  return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+}
+
+/* ===================== NAVIGATION ===================== */
+const NAV=[
+  {id:'dashboard',label:'Dashboard',icon:'🏠'},
+  {id:'kasir',label:'Kasir',icon:'🧾'},
+  {id:'barang',label:'Barang',icon:'📦'},
+  {id:'sawit',label:'Timbang Sawit',icon:'🌴'},
+  {id:'riwayat',label:'Riwayat Sawit',icon:'📜'},
+  {id:'data',label:'Laporan & Data',icon:'💾'},
+];
+const navList=document.getElementById('navList');
+const bottomNav=document.getElementById('bottomNav');
+NAV.forEach(item=>{
+  const a=document.createElement('button');
+  a.className='nav-item'; a.dataset.target=item.id;
+  a.innerHTML=`<span class="ic">${item.icon}</span><span>${item.label}</span>`;
+  a.onclick=()=>goTo(item.id);
+  navList.appendChild(a);
+
+  const b=document.createElement('button');
+  b.className='bn-item'; b.dataset.target=item.id;
+  b.innerHTML=`<span class="ic">${item.icon}</span><span>${item.label}</span>`;
+  b.onclick=()=>goTo(item.id);
+  bottomNav.appendChild(b);
+});
+function goTo(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item,.bn-item').forEach(n=>n.classList.toggle('active',n.dataset.target===id));
+  const titleMap={dashboard:'Dashboard',kasir:'Kasir',barang:'Manajemen Barang',sawit:'Timbang Sawit',riwayat:'Riwayat Timbangan',data:'Laporan & Data'};
+  document.getElementById('pageTitle').textContent=titleMap[id];
+  if(id==='dashboard') renderDashboard();
+  if(id==='barang') renderBarangTable();
+  if(id==='kasir') renderProdGrid();
+  if(id==='riwayat') renderRiwayat();
+  if(id==='data') renderDataSection();
+  if(id==='sawit') updateSawitDateTime();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===================== CLOCK ===================== */
+function tickClock(){
+  const now=new Date();
+  const time=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  document.getElementById('clockTime').textContent=time;
+  document.getElementById('clockDate').textContent=todayStr();
+  document.getElementById('d-date').textContent=now.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
+  document.getElementById('d-time').textContent=time;
+  const swDt=document.getElementById('sw-datetime');
+  if(swDt) swDt.textContent=`📅 ${todayStr()}  •  ⏰ ${time}`;
+}
+setInterval(tickClock,1000);
+
+/* ===================== STATUS SINKRONISASI (online/offline) ===================== */
+const syncStatusEl=document.getElementById('syncStatus');
+function updateSyncStatus(fromCache){
+  if(!navigator.onLine){
+    syncStatusEl.textContent='🔴';
+    syncStatusEl.title='Offline — data lokal, akan sinkron otomatis saat online kembali';
+  }else if(fromCache){
+    syncStatusEl.textContent='🟠';
+    syncStatusEl.title='Menyinkronkan data...';
+  }else{
+    syncStatusEl.textContent='🟢';
+    syncStatusEl.title='Online — data tersinkron realtime';
+  }
+}
+window.addEventListener('online',()=>{updateSyncStatus(false); toast('Koneksi internet kembali. Menyinkronkan data...');});
+window.addEventListener('offline',()=>{updateSyncStatus(false); toast('Koneksi terputus. Aplikasi tetap bisa dipakai (mode offline).');});
+updateSyncStatus(true);
+
+/* ===================== THEME (disimpan di Firestore: settings/main) ===================== */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',settings.theme);
+  document.getElementById('themeToggle').textContent=settings.theme==='dark'?'☀️':'🌙';
+}
+document.getElementById('themeToggle').onclick=async ()=>{
+  const newTheme=settings.theme==='dark'?'light':'dark';
+  settings.theme=newTheme; applyTheme(); // terapkan langsung agar terasa instan
+  try{ await setDoc(refSettings,{...settings,theme:newTheme},{merge:true}); }catch(e){ console.warn('Gagal simpan tema ke Firestore',e); }
+};
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  const todayKasir=trxList.filter(t=>isSameDay(t.isoDate));
+  const todaySawit=sawitList.filter(s=>isSameDay(s.isoDate));
+  const omsetKasir=todayKasir.reduce((a,t)=>a+t.total,0);
+  const omsetSawit=todaySawit.reduce((a,s)=>a+s.total,0);
+  document.getElementById('d-omsetKasir').textContent=formatRupiah(omsetKasir);
+  document.getElementById('d-omsetSawit').textContent=formatRupiah(omsetSawit);
+  document.getElementById('d-trxKasir').textContent=todayKasir.length;
+  document.getElementById('d-stokBarang').textContent=barangList.length;
+}
+
+/* ===================== BARANG (products) ===================== */
+function renderBarangTable(){
+  const q=(document.getElementById('barangSearch').value||'').toLowerCase();
+  const tbody=document.getElementById('barangTableBody');
+  const filtered=barangList.filter(b=>b.nama.toLowerCase().includes(q)||b.kode.toLowerCase().includes(q));
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="ic">📦</div>Barang tidak ditemukan</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map(b=>`
+    <tr>
+      <td>${b.kode}</td>
+      <td>${b.nama}</td>
+      <td>${b.kategori}</td>
+      <td>${formatRupiah(b.harga)}</td>
+      <td>${b.stok}</td>
+      <td>${b.stok>0?'<span class="badge badge-ok">TERSEDIA</span>':'<span class="badge badge-no">TIDAK ADA</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="editBarang('${b.kode}')">✏️ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="hapusBarang('${b.kode}')">🗑 Hapus</button>
+      </td>
+    </tr>`).join('');
+}
+document.getElementById('barangSearch').addEventListener('input',renderBarangTable);
+
+/* ---- state khusus modal barang ---- */
+let bgCurrentExistingKode=null;   // kode barang yang sedang terdeteksi (mode existing)
+let bgScanTarget='kasir';         // konteks scan aktif: 'kasir', 'tambah', atau 'cek'
+
+function resetBarangModalViews(){
+  document.getElementById('bg-kodeEntry').style.display='none';
+  document.getElementById('bg-formNew').style.display='none';
+  document.getElementById('bg-formExisting').style.display='none';
+  document.getElementById('bg-formEditFull').style.display='none';
+  document.getElementById('bge-hargaBaruWrap').style.display='none';
+  document.getElementById('btnUbahHarga').textContent='✏️ Ubah Harga';
+}
+
+function openBarangModalCreate(){
+  resetBarangModalViews();
+  document.getElementById('modalBarangTitle').textContent='Tambah Barang';
+  document.getElementById('bg-kodeEntry').style.display='block';
+  document.getElementById('bg-kode').value='';
+  document.getElementById('bg-editKode').value='';
+  openModal('modalBarang');
+  setTimeout(()=>document.getElementById('bg-kode').focus(),150);
+}
+document.getElementById('btnTambahBarang').onclick=openBarangModalCreate;
+
+function checkKodeAndRoute(kode){
+  kode=(kode||'').trim();
+  if(!kode) return;
+  const existing=barangList.find(b=>b.kode===kode);
+  if(existing) showExistingForm(existing);
+  else showNewForm(kode);
+}
+function handleManualKodeEntry(val){
+  val=(val||'').trim();
+  if(!val) return;
+  if(!shouldProcessScan(val)) return;
+  vibrateShort(50);
+  playBeep();
+  flashInput(document.getElementById('bg-kode'),true);
+  checkKodeAndRoute(val);
+}
+document.getElementById('bg-kode').addEventListener('change',(e)=>handleManualKodeEntry(e.target.value));
+document.getElementById('bg-kode').addEventListener('keydown',(e)=>{
+  if(e.key==='Enter'){e.preventDefault();handleManualKodeEntry(e.target.value);}
+});
+
+function showNewForm(kode){
+  document.getElementById('bg-formExisting').style.display='none';
+  document.getElementById('bg-formNew').style.display='block';
+  document.getElementById('bgn-nama').value='';
+  document.getElementById('bgn-harga').value='';
+  document.getElementById('bgn-stok').value='';
+  document.getElementById('bgn-kategori').value='Makanan';
+  document.getElementById('bg-editKode').value=kode;
+  document.getElementById('modalBarangTitle').textContent='Barang Baru';
+  setTimeout(()=>document.getElementById('bgn-nama').focus(),150);
+}
+function showExistingForm(item){
+  bgCurrentExistingKode=item.kode;
+  document.getElementById('bg-formNew').style.display='none';
+  document.getElementById('bg-formExisting').style.display='block';
+  document.getElementById('bge-nama').textContent=item.nama;
+  document.getElementById('bge-harga').textContent=formatRupiah(item.harga);
+  document.getElementById('bge-kategori').textContent=item.kategori;
+  document.getElementById('bge-stok').textContent=item.stok;
+  document.getElementById('bge-tambahStok').value='';
+  document.getElementById('bge-hargaBaruWrap').style.display='none';
+  document.getElementById('bge-hargaBaru').value=formatRupiah(item.harga);
+  document.getElementById('btnUbahHarga').textContent='✏️ Ubah Harga';
+  document.getElementById('modalBarangTitle').textContent='Barang Terdeteksi';
+}
+
+/* -- Firestore CRUD produk -- */
+async function fsSimpanBarangBaru(kode,nama,harga,stok,kategori){
+  await setDoc(doc(colProducts,kode),{
+    barcode:kode, name:nama, price:harga, stock:stok, category:kategori, updatedAt:serverTimestamp()
+  });
+}
+async function fsTambahStok(kode,stokBaru){
+  await updateDoc(doc(colProducts,kode),{stock:stokBaru, updatedAt:serverTimestamp()});
+}
+async function fsUbahHarga(kode,hargaBaru){
+  await updateDoc(doc(colProducts,kode),{price:hargaBaru, updatedAt:serverTimestamp()});
+}
+async function fsEditBarangFull(kode,nama,harga,stok,kategori){
+  await updateDoc(doc(colProducts,kode),{name:nama, price:harga, stock:stok, category:kategori, updatedAt:serverTimestamp()});
+}
+async function fsHapusBarang(kode){
+  await deleteDoc(doc(colProducts,kode));
+}
+
+document.getElementById('btnSimpanBarangBaru').onclick=async ()=>{
+  const kode=(document.getElementById('bg-editKode').value||document.getElementById('bg-kode').value).trim();
+  const nama=document.getElementById('bgn-nama').value.trim();
+  const harga=parseNum(document.getElementById('bgn-harga').value);
+  const stok=parseNum(document.getElementById('bgn-stok').value);
+  const kategori=document.getElementById('bgn-kategori').value;
+  if(!kode){toast('Kode barcode wajib diisi');return;}
+  if(!nama){toast('Nama barang wajib diisi');return;}
+  if(barangList.some(b=>b.kode===kode)){toast('Kode barcode sudah ada, tidak bisa duplikat');return;}
+  try{
+    await fsSimpanBarangBaru(kode,nama,harga,stok,kategori);
+    closeModal('modalBarang');
+    toast('Barang baru berhasil disimpan!');
+  }catch(e){ toast('Gagal menyimpan ke Firestore: '+e.message); }
+};
+
+document.getElementById('btnTambahStok').onclick=async ()=>{
+  const b=barangList.find(x=>x.kode===bgCurrentExistingKode);
+  if(!b) return;
+  const tambah=parseNum(document.getElementById('bge-tambahStok').value);
+  if(tambah<=0){toast('Masukkan jumlah stok tambahan yang valid');return;}
+  const stokBaru=b.stok+tambah;
+  try{
+    await fsTambahStok(b.kode,stokBaru);
+    closeModal('modalBarang');
+    toast(`Stok ${b.nama} berhasil ditambahkan. Stok baru: ${stokBaru}`);
+  }catch(e){ toast('Gagal menyimpan ke Firestore: '+e.message); }
+};
+document.getElementById('btnUbahHarga').onclick=async ()=>{
+  const wrap=document.getElementById('bge-hargaBaruWrap');
+  const btn=document.getElementById('btnUbahHarga');
+  if(wrap.style.display==='none'){
+    wrap.style.display='block';
+    btn.textContent='💾 Simpan Harga';
+    setTimeout(()=>document.getElementById('bge-hargaBaru').focus(),100);
+  }else{
+    const b=barangList.find(x=>x.kode===bgCurrentExistingKode);
+    if(!b) return;
+    const hargaBaru=parseNum(document.getElementById('bge-hargaBaru').value);
+    if(hargaBaru<=0){toast('Harga tidak valid');return;}
+    try{
+      await fsUbahHarga(b.kode,hargaBaru);
+      document.getElementById('bge-harga').textContent=formatRupiah(hargaBaru);
+      wrap.style.display='none';
+      btn.textContent='✏️ Ubah Harga';
+      toast('Harga berhasil diperbarui');
+    }catch(e){ toast('Gagal menyimpan ke Firestore: '+e.message); }
+  }
+};
+document.getElementById('btnBatalBarang').onclick=()=>closeModal('modalBarang');
+
+window.editBarang=(kode)=>{
+  const b=barangList.find(x=>x.kode===kode);
+  if(!b) return;
+  resetBarangModalViews();
+  document.getElementById('modalBarangTitle').textContent='Edit Barang';
+  document.getElementById('bg-formEditFull').style.display='block';
+  document.getElementById('bge2-kode').value=b.kode;
+  document.getElementById('bge2-nama').value=b.nama;
+  document.getElementById('bge2-harga').value=formatRupiah(b.harga);
+  document.getElementById('bge2-stok').value=b.stok;
+  document.getElementById('bge2-kategori').value=b.kategori;
+  document.getElementById('bg-editKode').value=kode;
+  openModal('modalBarang');
+};
+document.getElementById('btnSimpanEditFull').onclick=async ()=>{
+  const editKode=document.getElementById('bg-editKode').value;
+  const nama=document.getElementById('bge2-nama').value.trim();
+  const harga=parseNum(document.getElementById('bge2-harga').value);
+  const stok=parseNum(document.getElementById('bge2-stok').value);
+  const kategori=document.getElementById('bge2-kategori').value;
+  if(!nama){toast('Nama barang wajib diisi');return;}
+  try{
+    await fsEditBarangFull(editKode,nama,harga,stok,kategori);
+    closeModal('modalBarang');
+    toast('Perubahan barang tersimpan');
+  }catch(e){ toast('Gagal menyimpan ke Firestore: '+e.message); }
+};
+
+window.hapusBarang=async (kode)=>{
+  if(!confirm('Hapus barang ini?')) return;
+  try{
+    await fsHapusBarang(kode);
+    toast('Barang dihapus');
+  }catch(e){ toast('Gagal menghapus di Firestore: '+e.message); }
+};
+
+document.getElementById('btnScanTambahBarang').onclick=()=>{
+  bgScanTarget='tambah';
+  closeModal('modalBarang');
+  openModal('modalScan');
+  startScanner();
+};
+
+/* ===================== KASIR ===================== */
+let cart=[];
+let currentCat='Semua';
+const CATS=['Semua','Makanan','Minuman','Sembako','Snack','Rokok','Alat Pancing','Aksesoris Pancing','Elektronik','Lain-lain'];
+function renderCatPills(){
+  const wrap=document.getElementById('catPills');
+  wrap.innerHTML=CATS.map(c=>`<button class="${c===currentCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+window.setCat=(c)=>{currentCat=c;renderCatPills();renderProdGrid();};
+renderCatPills();
+
+function renderProdGrid(){
+  const q=(document.getElementById('kasirSearch').value||'').toLowerCase();
+  const grid=document.getElementById('prodGrid');
+  let list=barangList.filter(b=>b.nama.toLowerCase().includes(q)||b.kode.toLowerCase().includes(q));
+  if(currentCat!=='Semua') list=list.filter(b=>b.kategori===currentCat);
+  if(list.length===0){grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1;"><div class="ic">🔎</div>Barang tidak ditemukan</div>`;return;}
+  grid.innerHTML=list.map(b=>`
+    <div class="prod-card ${b.stok<=0?'disabled':''}" onclick="${b.stok>0?`addToCart('${b.kode}')`:''}">
+      <div class="prod-thumb">${b.nama.charAt(0).toUpperCase()}</div>
+      <div class="prod-name">${b.nama}</div>
+      <div class="prod-price">${formatRupiah(b.harga)}</div>
+      <div class="prod-stock">${b.stok>0?'Stok: '+b.stok:'Stok habis'}</div>
+    </div>`).join('');
+}
+document.getElementById('kasirSearch').addEventListener('input',renderProdGrid);
+/* Barcode diketik manual di kolom pencarian kasir lalu tekan Enter -> berlaku seperti hasil scan */
+document.getElementById('kasirSearch').addEventListener('keydown',(e)=>{
+  if(e.key!=='Enter') return;
+  const code=e.target.value.trim();
+  if(!code) return;
+  const exact=barangList.some(x=>x.kode===code);
+  if(!exact) return; // biarkan jadi pencarian teks biasa jika bukan kode barcode persis
+  e.preventDefault();
+  if(!shouldProcessScan(code)) return;
+  vibrateShort(50);
+  playBeep();
+  flashInput(e.target,true);
+  bgScanTarget='kasir';
+  onScanSuccess(code);
+});
+
+window.addToCart=(kode)=>{
+  const b=barangList.find(x=>x.kode===kode);
+  if(!b||b.stok<=0){toast('Barang tidak tersedia');return;}
+  const existing=cart.find(c=>c.kode===kode);
+  if(existing){
+    if(existing.qty>=b.stok){toast('Stok tidak mencukupi');return;}
+    existing.qty++;
+  }else{
+    cart.push({kode:b.kode,nama:b.nama,harga:b.harga,qty:1});
+  }
+  renderCart();
+};
+function renderCart(){
+  const list=document.getElementById('cartList');
+  const empty=document.getElementById('cartEmpty');
+  if(cart.length===0){
+    list.innerHTML=''; empty.style.display='block';
+  }else{
+    empty.style.display='none';
+    list.innerHTML=cart.map((c,i)=>`
+      <div class="cart-item">
+        <div style="flex:1;">
+          <div class="ci-name">${c.nama}</div>
+          <div class="ci-price">${formatRupiah(c.harga)} × ${c.qty} = ${formatRupiah(c.harga*c.qty)}</div>
+        </div>
+        <div class="qty-box">
+          <button onclick="changeQty(${i},-1)">−</button>
+          <span>${c.qty}</span>
+          <button onclick="changeQty(${i},1)">+</button>
+        </div>
+        <button class="ci-remove" onclick="removeCart(${i})">🗑</button>
+      </div>`).join('');
+  }
+  const subtotal=cart.reduce((a,c)=>a+c.harga*c.qty,0);
+  document.getElementById('sumSubtotal').textContent=formatRupiah(subtotal);
+  document.getElementById('sumTotal').textContent=formatRupiah(subtotal);
+  updateKembalian();
+}
+window.changeQty=(i,delta)=>{
+  const item=cart[i];
+  const b=barangList.find(x=>x.kode===item.kode);
+  const newQty=item.qty+delta;
+  if(newQty<=0){cart.splice(i,1);}
+  else if(b&&newQty>b.stok){toast('Stok tidak mencukupi');}
+  else{item.qty=newQty;}
+  renderCart();
+};
+window.removeCart=(i)=>{cart.splice(i,1);renderCart();};
+document.getElementById('btnClearCart').onclick=()=>{cart=[];renderCart();};
+
+function updateKembalian(){
+  const subtotal=cart.reduce((a,c)=>a+c.harga*c.qty,0);
+  const bayar=parseNum(document.getElementById('uangBayar').value);
+  const kembalian=bayar-subtotal;
+  document.getElementById('kembalianVal').textContent=formatRupiah(kembalian>0?kembalian:0);
+}
+document.getElementById('uangBayar').addEventListener('input',updateKembalian);
+
+/* Bayar & Simpan: HANYA simpan ke Firestore, TIDAK cetak otomatis */
+document.getElementById('btnBayar').onclick=async ()=>{
+  if(cart.length===0){toast('Keranjang masih kosong');return;}
+  const subtotal=cart.reduce((a,c)=>a+c.harga*c.qty,0);
+  const bayar=parseNum(document.getElementById('uangBayar').value);
+  if(bayar<subtotal){toast('Uang bayar kurang dari total');return;}
+  const kembalian=bayar-subtotal;
+  const btn=document.getElementById('btnBayar');
+  btn.disabled=true;
+  try{
+    const noTransaksi=genKasirId();
+    const trxRef=doc(colTransactions); // auto-ID
+    const batch=writeBatch(db);
+    batch.set(trxRef,{
+      transactionNumber:noTransaksi,
+      items:cart.map(c=>({kode:c.kode,nama:c.nama,harga:c.harga,qty:c.qty})),
+      subtotal, total:subtotal, paid:bayar, change:kembalian,
+      seller:settings.sellerName||'Fika Nayla Tommo',
+      createdAt:serverTimestamp()
+    });
+    cart.forEach(c=>{
+      const b=barangList.find(x=>x.kode===c.kode);
+      if(b){
+        const stokBaru=Math.max(0,b.stok-c.qty);
+        batch.update(doc(colProducts,c.kode),{stock:stokBaru, updatedAt:serverTimestamp()});
+      }
+    });
+    await batch.commit();
+    cart=[];
+    document.getElementById('uangBayar').value='';
+    document.getElementById('kasirSearch').value='';
+    renderProdGrid();
+    renderCart();
+    playCashRegisterSound();
+    vibrateShort(80);
+    toast('✅ Transaksi tersimpan: '+noTransaksi);
+    document.getElementById('kasirSearch').focus();
+  }catch(e){
+    toast('Gagal menyimpan transaksi: '+e.message);
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+/* Cetak struk kasir — HANYA dipanggil manual (tombol cetak di Riwayat/Detail) */
+window.printStrukKasir=function(trx){
+  if(!trx) return;
+  const itemsHtml=trx.items.map(it=>`
+    <div class="row"><span>${it.nama} x${it.qty}</span><span>${formatRupiah(it.harga*it.qty)}</span></div>
+  `).join('');
+  document.getElementById('strukArea').innerHTML=`
+    <div class="struk-paper">
+      <div class="c"><b>KIOS FIKA NAYLA</b><br>Struk Penjualan</div>
+      <hr>
+      No : ${trx.noTransaksi}<br>
+      Tanggal : ${trx.tanggal}<br>
+      Jam : ${trx.jam}<br>
+      Kasir : ${settings.sellerName||'Fika Nayla Tommo'}
+      <hr>
+      ${itemsHtml}
+      <hr>
+      <div class="row"><b>TOTAL</b><b>${formatRupiah(trx.total)}</b></div>
+      <div class="row"><span>Bayar</span><span>${formatRupiah(trx.bayar)}</span></div>
+      <div class="row"><span>Kembalian</span><span>${formatRupiah(trx.kembalian)}</span></div>
+      <hr>
+      <div class="c">Terima kasih 🙏</div>
+    </div>`;
+  window.print();
+};
+
+/* ===================== KALKULATOR ===================== */
+let calcExpr='';
+const CALC_KEYS=['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','.','+','='];
+const calcPad=document.getElementById('calcPad');
+CALC_KEYS.forEach(k=>{
+  const btn=document.createElement('button');
+  btn.textContent=k;
+  if(['÷','×','−','+'].includes(k)) btn.classList.add('op');
+  if(k==='=') btn.classList.add('eq');
+  if(k==='C') btn.classList.add('cl');
+  btn.onclick=()=>calcPress(k);
+  calcPad.appendChild(btn);
+});
+function calcPress(k){
+  const display=document.getElementById('calcDisplay');
+  if(k==='C'){calcExpr='';display.textContent='0';return;}
+  if(k==='='){
+    try{
+      const safe=calcExpr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+      const result=Function('"use strict";return ('+safe+')')();
+      calcExpr=String(result);
+      display.textContent=isFinite(result)?formatRupiah(result).replace('Rp ',''):'Error';
+    }catch(e){display.textContent='Error';calcExpr='';}
+    return;
+  }
+  calcExpr+=k;
+  display.textContent=calcExpr;
+}
+
+/* ===================== BARCODE SCAN (jeda 1 detik + suara + getar) ===================== */
+let html5QrCode=null;
+let lastScanCode=null;
+let lastScanTime=0;
+const SCAN_COOLDOWN_MS=1000;
+/* Jeda scan 1 detik: dipakai bersama oleh scan kamera dan input barcode manual,
+   supaya satu kode yang sama tidak diproses/berbunyi dua kali berturut-turut. */
+function shouldProcessScan(code){
+  const now=Date.now();
+  if(code===lastScanCode && (now-lastScanTime)<SCAN_COOLDOWN_MS) return false;
+  lastScanCode=code; lastScanTime=now;
+  return true;
+}
+
+document.getElementById('btnScan').onclick=()=>{
+  bgScanTarget='kasir';
+  openModal('modalScan');
+  startScanner();
+};
+function bukaCekBarang(){
+  bgScanTarget='cek';
+  openModal('modalScan');
+  startScanner();
+}
+document.getElementById('btnCekBarang').onclick=bukaCekBarang;
+document.getElementById('btnCekBarang2').onclick=bukaCekBarang;
+
+/* ---- Suara: beep scan sukses, nada error, dan suara kasir/laci uang selesai ---- */
+function playBeep(){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new Ctx();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value=1500;
+    gain.gain.value=0.6;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(()=>{ osc.stop(); ctx.close(); },130);
+  }catch(e){ /* abaikan jika AudioContext tidak didukung */ }
+}
+function playErrorTone(){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new Ctx();
+    [420,300].forEach((freq,i)=>{
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      osc.type='square';
+      osc.frequency.value=freq;
+      gain.gain.value=0.45;
+      osc.connect(gain); gain.connect(ctx.destination);
+      const start=ctx.currentTime+i*0.15;
+      osc.start(start); osc.stop(start+0.14);
+    });
+    setTimeout(()=>ctx.close(),450);
+  }catch(e){ /* abaikan jika AudioContext tidak didukung */ }
+}
+function playCashRegisterSound(){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new Ctx();
+    [880,1046,1318].forEach((freq,i)=>{
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      osc.type='triangle';
+      osc.frequency.value=freq;
+      gain.gain.value=0.5;
+      osc.connect(gain); gain.connect(ctx.destination);
+      const start=ctx.currentTime+i*0.09;
+      osc.start(start); osc.stop(start+0.12);
+    });
+    setTimeout(()=>ctx.close(),650);
+  }catch(e){ /* abaikan jika AudioContext tidak didukung */ }
+}
+function vibrateShort(ms){
+  if(navigator.vibrate){ navigator.vibrate(ms||50); }
+}
+/* Efek visual hijau/merah singkat pada kolom barcode */
+function flashInput(el,ok){
+  if(!el) return;
+  el.classList.remove('scan-flash-ok','scan-flash-err');
+  void el.offsetWidth; // reflow agar animasi bisa diulang
+  el.classList.add(ok?'scan-flash-ok':'scan-flash-err');
+  setTimeout(()=>{ el.classList.remove('scan-flash-ok','scan-flash-err'); },650);
+}
+
+function startScanner(){
+  if(typeof Html5Qrcode==='undefined'){toast('Pustaka scanner gagal dimuat');return;}
+  lastScanCode=null; lastScanTime=0;
+  html5QrCode=new Html5Qrcode("scanReader");
+  const config={fps:10,qrbox:{width:250,height:150}};
+  const rawCallback=(decodedText)=>{
+    if(!shouldProcessScan(decodedText)) return;
+    vibrateShort(50);
+    const fieldId=bgScanTarget==='tambah'?'bg-kode':(bgScanTarget==='kasir'?'kasirSearch':null);
+    if(bgScanTarget==='tambah'){
+      /* Mode tambah barang: kode baru maupun kode lama sama-sama valid, cukup beep konfirmasi. */
+      playBeep();
+      if(fieldId) flashInput(document.getElementById(fieldId),true);
+    }else{
+      const found=barangList.some(x=>x.kode===decodedText);
+      if(found) playBeep(); else playErrorTone();
+      if(fieldId) flashInput(document.getElementById(fieldId),found);
+    }
+    onScanSuccess(decodedText);
+  };
+  Html5Qrcode.getCameras().then(cams=>{
+    if(!cams||cams.length===0){toast('Kamera tidak ditemukan');return;}
+    const camId=cams.find(c=>/back|rear|environment/i.test(c.label))?.id || cams[cams.length-1].id;
+    html5QrCode.start(camId,config,rawCallback,()=>{}).catch(()=>{
+      html5QrCode.start({facingMode:"environment"},config,rawCallback,()=>{}).catch(()=>{
+        toast('Gagal mengakses kamera');
+      });
+    });
+  }).catch(()=>{toast('Izin kamera ditolak / tidak tersedia');});
+}
+function stopScanner(){
+  if(html5QrCode){
+    html5QrCode.stop().then(()=>html5QrCode.clear()).catch(()=>{});
+    html5QrCode=null;
+  }
+}
+function onScanSuccess(code){
+  /* Mode kasir: kamera & modal TETAP terbuka agar bisa scan banyak barang berturut-turut.
+     Ditutup manual lewat tombol "⏹ Selesai Scan" atau tombol ✕. */
+  if(bgScanTarget==='kasir'){
+    document.getElementById('kasirSearch').value=code;
+    renderProdGrid();
+    const b=barangList.find(x=>x.kode===code);
+    if(b){
+      if(b.stok>0){addToCart(code);toast('Barang ditambahkan: '+b.nama);}
+      else toast('Barang ditemukan namun stok habis');
+    }else{
+      toast('Kode "'+code+'" tidak ditemukan di database barang');
+    }
+    return;
+  }
+  stopScanner();
+  closeModal('modalScan');
+  if(bgScanTarget==='tambah'){
+    resetBarangModalViews();
+    document.getElementById('bg-kodeEntry').style.display='block';
+    document.getElementById('bg-kode').value=code;
+    openModal('modalBarang');
+    checkKodeAndRoute(code);
+    return;
+  }
+  if(bgScanTarget==='cek'){
+    showCekBarangResult(code);
+    return;
+  }
+}
+document.getElementById('btnSelesaiScan').onclick=()=>{
+  stopScanner();
+  closeModal('modalScan');
+};
+
+/* ===================== CEK BARANG (hasil scan, tanpa auto masuk keranjang) ===================== */
+function showCekBarangResult(code){
+  const b=barangList.find(x=>x.kode===code);
+  const body=document.getElementById('cekBarangBody');
+  if(b){
+    const statusHtml=b.stok>0?'<span class="badge badge-ok">TERSEDIA</span>':'<span class="badge badge-no">TIDAK ADA</span>';
+    body.innerHTML=`
+      <div class="detect-banner">✅ Barang ditemukan di database</div>
+      <div class="info-list">
+        <div class="info-row"><span>Nama Barang</span><b>${b.nama}</b></div>
+        <div class="info-row"><span>Kode Barcode</span><b>${b.kode}</b></div>
+        <div class="info-row"><span>Kategori</span><b>${b.kategori}</b></div>
+        <div class="info-row"><span>Harga</span><b>${formatRupiah(b.harga)}</b></div>
+        <div class="info-row"><span>Stok Saat Ini</span><b>${b.stok}</b></div>
+        <div class="info-row"><span>Status</span>${statusHtml}</div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-green" id="cek-btnKeranjang" ${b.stok<=0?'disabled':''}>➕ Tambah ke Keranjang</button>
+        <button class="btn btn-primary" id="cek-btnStok">📦 Tambah Stok</button>
+        <button class="btn btn-outline" id="cek-btnEdit">✏️ Edit Barang</button>
+        <button class="btn btn-outline" id="cek-btnTutup">❌ Tutup</button>
+      </div>`;
+    document.getElementById('cek-btnKeranjang').onclick=()=>{
+      addToCart(b.kode);
+      toast('Barang ditambahkan ke keranjang: '+b.nama);
+      closeModal('modalCekBarang');
+    };
+    document.getElementById('cek-btnStok').onclick=()=>{
+      closeModal('modalCekBarang');
+      resetBarangModalViews();
+      document.getElementById('modalBarangTitle').textContent='Barang Terdeteksi';
+      showExistingForm(b);
+      openModal('modalBarang');
+    };
+    document.getElementById('cek-btnEdit').onclick=()=>{
+      closeModal('modalCekBarang');
+      editBarang(b.kode);
+    };
+  }else{
+    body.innerHTML=`
+      <div class="detect-banner" style="background:#FEE2E2;color:#991B1B;">❌ Barang tidak ditemukan</div>
+      <div class="info-list">
+        <div class="info-row"><span>Kode Barcode</span><b>${code}</b></div>
+      </div>
+      <p class="small-note" style="margin-bottom:14px;">Kode barcode ini belum terdaftar di database barang.</p>
+      <div class="form-actions">
+        <button class="btn btn-green" id="cek-btnTambahBaru">➕ Tambah Barang Baru</button>
+        <button class="btn btn-outline" id="cek-btnTutup">❌ Tutup</button>
+      </div>`;
+    document.getElementById('cek-btnTambahBaru').onclick=()=>{
+      closeModal('modalCekBarang');
+      resetBarangModalViews();
+      document.getElementById('bg-kodeEntry').style.display='block';
+      document.getElementById('bg-kode').value=code;
+      openModal('modalBarang');
+      showNewForm(code);
+    };
+  }
+  document.getElementById('cek-btnTutup').onclick=()=>closeModal('modalCekBarang');
+  openModal('modalCekBarang');
+}
+
+/* ===================== SAWIT (palm_transactions) ===================== */
+function updateSawitDateTime(){
+  document.getElementById('sw-datetime').textContent=`📅 ${todayStr()}  •  ⏰ ${nowTime()}`;
+}
+function recalcSawit(){
+  const berat=parseFloat((document.getElementById('sw-berat').value||'0').replace(',','.'))||0;
+  const harga=parseNum(document.getElementById('sw-harga').value);
+  const total=berat*harga;
+  document.getElementById('sw-r-berat').textContent=berat.toLocaleString('id-ID')+' Kg';
+  document.getElementById('sw-r-harga').textContent=formatRupiah(harga);
+  document.getElementById('sw-r-total').textContent=formatRupiah(total);
+  return {berat,harga,total};
+}
+['sw-berat','sw-harga'].forEach(id=>document.getElementById(id).addEventListener('input',recalcSawit));
+
+async function simpanSawitKeFirestore(){
+  const pemilik=document.getElementById('sw-pemilik').value.trim();
+  const petugas=document.getElementById('sw-petugas').value.trim()||'Fika Nayla Tommo';
+  const namaBarang=document.getElementById('sw-barang').value.trim()||'Buah Sawit Segar';
+  const {berat,harga,total}=recalcSawit();
+  if(!pemilik){toast('Nama pemilik wajib diisi');return null;}
+  if(berat<=0){toast('Berat timbangan harus lebih dari 0');return null;}
+  if(harga<=0){toast('Harga per Kg harus lebih dari 0');return null;}
+  const noTransaksi=genSawitId();
+  const now=new Date();
+  const dataToSave={
+    transactionNumber:noTransaksi,
+    ownerName:pemilik, officerName:petugas, itemName:namaBarang,
+    weight:berat, pricePerKg:harga, total,
+    createdAt:serverTimestamp()
+  };
+  await addDoc(colPalmTransactions,dataToSave);
+  toast('Timbangan tersimpan: '+noTransaksi);
+  const local={
+    noTransaksi, pemilik, petugas, namaBarang, berat, harga, total,
+    isoDate:now.toISOString(), tanggal:todayStr(), jam:nowTime()
+  };
+  window.__lastSawit=local;
+  return local;
+}
+document.getElementById('btnSimpanSawit').onclick=()=>{ simpanSawitKeFirestore(); };
+
+document.getElementById('btnCetakSawit').onclick=async ()=>{
+  const pemilik=document.getElementById('sw-pemilik').value.trim();
+  const berat=parseFloat((document.getElementById('sw-berat').value||'0').replace(',','.'))||0;
+  if(!pemilik||berat<=0){toast('Lengkapi data sebelum mencetak');return;}
+  const alreadySaved=sawitList[0] && sawitList[0].pemilik===pemilik && Number(sawitList[0].berat)===berat;
+  let data;
+  if(alreadySaved){ data=sawitList[0]; }
+  else{ data=await simpanSawitKeFirestore(); }
+  if(data) printStrukSawit(data);
+};
+document.getElementById('btnResetSawit').onclick=()=>{
+  document.getElementById('sw-pemilik').value='';
+  document.getElementById('sw-petugas').value='Fika Nayla Tommo';
+  document.getElementById('sw-barang').value='Buah Sawit Segar';
+  document.getElementById('sw-berat').value='';
+  document.getElementById('sw-harga').value='';
+  recalcSawit();
+};
+function printStrukSawit(d){
+  document.getElementById('strukArea').innerHTML=`
+    <div class="struk-paper">
+      <div class="c"><b>KIOS FIKA NAYLA</b><br>Struk Timbangan Sawit</div>
+      <hr>
+      No : ${d.noTransaksi}<br>
+      Tanggal : ${d.tanggal}<br>
+      Jam : ${d.jam}<br><br>
+      Nama Pemilik : ${d.pemilik}<br>
+      Petugas : ${d.petugas}<br><br>
+      Barang : ${d.namaBarang}<br>
+      Berat : ${d.berat} Kg<br>
+      Harga/Kg : ${formatRupiah(d.harga)}
+      <hr>
+      <div class="row"><b>TOTAL TERIMA</b><b>${formatRupiah(d.total)}</b></div>
+      <hr>
+      <div class="c">Terima kasih</div>
+    </div>`;
+  window.print();
+}
+
+/* ===================== RIWAYAT SAWIT ===================== */
+function renderRiwayat(){
+  const namaQ=(document.getElementById('rw-searchNama').value||'').toLowerCase();
+  const tglQ=document.getElementById('rw-searchTanggal').value;
+  let filtered=sawitList.filter(s=>s.pemilik.toLowerCase().includes(namaQ));
+  if(tglQ){
+    filtered=filtered.filter(s=>{
+      const d=new Date(s.isoDate);
+      const ymd=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      return ymd===tglQ;
+    });
+  }
+  const tbody=document.getElementById('riwayatTableBody');
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="ic">🌴</div>Belum ada riwayat timbangan</div></td></tr>`;
+  }else{
+    tbody.innerHTML=filtered.map((s,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td>${s.noTransaksi}</td>
+        <td>${s.tanggal}</td>
+        <td>${s.jam}</td>
+        <td>${s.pemilik}</td>
+        <td>${s.berat}</td>
+        <td>${formatRupiah(s.harga)}</td>
+        <td>${formatRupiah(s.total)}</td>
+        <td>${s.petugas}</td>
+        <td>
+          <button class="btn btn-sm btn-outline" onclick="lihatSawit('${s.id}')">👁</button>
+          <button class="btn btn-sm btn-primary" onclick="cetakUlangSawit('${s.id}')">🖨</button>
+          <button class="btn btn-sm btn-danger" onclick="hapusSawit('${s.id}')">🗑</button>
+        </td>
+      </tr>`).join('');
+  }
+  const todaySawit=sawitList.filter(s=>isSameDay(s.isoDate));
+  document.getElementById('rw-totalHariIni').textContent=formatRupiah(todaySawit.reduce((a,s)=>a+s.total,0));
+}
+document.getElementById('rw-searchNama').addEventListener('input',renderRiwayat);
+document.getElementById('rw-searchTanggal').addEventListener('input',renderRiwayat);
+window.lihatSawit=(id)=>{
+  const s=sawitList.find(x=>x.id===id);
+  if(!s) return;
+  alert(`No: ${s.noTransaksi}\nTanggal: ${s.tanggal} ${s.jam}\nPemilik: ${s.pemilik}\nPetugas: ${s.petugas}\nBerat: ${s.berat} Kg\nHarga/Kg: ${formatRupiah(s.harga)}\nTotal: ${formatRupiah(s.total)}`);
+};
+window.cetakUlangSawit=(id)=>{
+  const s=sawitList.find(x=>x.id===id);
+  if(s) printStrukSawit(s); /* manual: dipicu klik tombol cetak di Riwayat */
+};
+window.hapusSawit=async (id)=>{
+  if(!confirm('Hapus riwayat timbangan ini?')) return;
+  try{
+    await deleteDoc(doc(colPalmTransactions,id));
+    toast('Riwayat dihapus');
+  }catch(e){ toast('Gagal menghapus di Firestore: '+e.message); }
+};
+document.getElementById('btnCetakSemua').onclick=()=>{
+  if(sawitList.length===0){toast('Belum ada riwayat untuk dicetak');return;}
+  const rows=sawitList.map((s,i)=>`
+    <div class="row"><span>${i+1}. ${s.pemilik} (${s.noTransaksi})</span><span>${formatRupiah(s.total)}</span></div>
+  `).join('');
+  const grand=sawitList.reduce((a,s)=>a+s.total,0);
+  document.getElementById('strukArea').innerHTML=`
+    <div class="struk-paper" style="width:320px;">
+      <div class="c"><b>KIOS FIKA NAYLA</b><br>Rekap Semua Riwayat Timbangan Sawit</div>
+      <hr>
+      ${rows}
+      <hr>
+      <div class="row"><b>TOTAL KESELURUHAN</b><b>${formatRupiah(grand)}</b></div>
+      <hr>
+      <div class="c">Dicetak: ${todayStr()} ${nowTime()}</div>
+    </div>`;
+  window.print(); /* manual: dipicu klik tombol Cetak Semua Riwayat */
+};
+
+/* ===================== LAPORAN & DATA (Riwayat Transaksi Kasir) ===================== */
+function renderDataSection(){
+  document.getElementById('rp-trxKasir').textContent=trxList.length;
+  document.getElementById('rp-omsetKasir').textContent=formatRupiah(trxList.reduce((a,t)=>a+t.total,0));
+  document.getElementById('rp-omsetSawit').textContent=formatRupiah(sawitList.reduce((a,s)=>a+s.total,0));
+  const tbody=document.getElementById('kasirTableBody');
+  if(trxList.length===0){
+    tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="ic">🧾</div>Belum ada transaksi kasir</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=trxList.map(t=>`
+    <tr>
+      <td>${t.noTransaksi}</td>
+      <td>${t.tanggal}</td>
+      <td>${t.jam}</td>
+      <td>${t.items.length} item</td>
+      <td>${formatRupiah(t.total)}</td>
+      <td>${formatRupiah(t.bayar)}</td>
+      <td>${formatRupiah(t.kembalian)}</td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="lihatTrxDetail('${t.id}')">👁 Detail</button>
+        <button class="btn btn-sm btn-primary" onclick="cetakTrxById('${t.id}')">🖨 Cetak</button>
+        <button class="btn btn-sm btn-outline" onclick="editTrxKasir('${t.id}')">✏️ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="hapusTrxKasir('${t.id}')">🗑 Hapus</button>
+      </td>
+    </tr>`).join('');
+}
+
+/* Detail transaksi (manual) — cetak hanya dari sini atau dari tabel Riwayat */
+window.lihatTrxDetail=(id)=>{
+  const t=trxList.find(x=>x.id===id);
+  if(!t) return;
+  const itemsHtml=t.items.map(it=>`
+    <div class="info-row"><span>${it.nama} × ${it.qty}</span><b>${formatRupiah(it.harga*it.qty)}</b></div>
+  `).join('');
+  document.getElementById('trxDetailBody').innerHTML=`
+    <div class="info-list">
+      <div class="info-row"><span>No. Transaksi</span><b>${t.noTransaksi}</b></div>
+      <div class="info-row"><span>Tanggal</span><b>${t.tanggal}</b></div>
+      <div class="info-row"><span>Jam</span><b>${t.jam}</b></div>
+      <div class="info-row"><span>Kasir</span><b>${settings.sellerName||'Fika Nayla Tommo'}</b></div>
+    </div>
+    <div class="info-list">${itemsHtml}</div>
+    <div class="info-list">
+      <div class="info-row"><span>Total</span><b>${formatRupiah(t.total)}</b></div>
+      <div class="info-row"><span>Bayar</span><b>${formatRupiah(t.bayar)}</b></div>
+      <div class="info-row"><span>Kembalian</span><b>${formatRupiah(t.kembalian)}</b></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="cetakTrxById('${t.id}')">🖨 Cetak Struk</button>
+      <button class="btn btn-outline" onclick="closeModal('modalTrxDetail');editTrxKasir('${t.id}')">✏️ Edit</button>
+      <button class="btn btn-danger" onclick="closeModal('modalTrxDetail');hapusTrxKasir('${t.id}')">🗑 Hapus</button>
+    </div>`;
+  openModal('modalTrxDetail');
+};
+window.cetakTrxById=(id)=>{
+  const t=trxList.find(x=>x.id===id);
+  if(t) printStrukKasir(t); /* manual */
+};
+
+/* ===================== HAPUS / EDIT / BERSIHKAN RIWAYAT TRANSAKSI KASIR (dilindungi sandi admin) ===================== */
+window.hapusTrxKasir=async (id)=>{
+  const t=trxList.find(x=>x.id===id);
+  if(!t) return;
+  if(!confirm('Hapus riwayat transaksi '+t.noTransaksi+'? Tindakan ini tidak bisa dibatalkan.')) return;
+  const ok=await requestAdminPin('menghapus riwayat transaksi');
+  if(!ok) return;
+  try{
+    await deleteDoc(doc(colTransactions,id));
+    toast('Riwayat transaksi '+t.noTransaksi+' berhasil dihapus');
+  }catch(e){ toast('Gagal menghapus transaksi: '+e.message); }
+};
+
+document.getElementById('btnBersihkanRiwayatKasir').onclick=async ()=>{
+  if(trxList.length===0){ toast('Riwayat transaksi kasir masih kosong'); return; }
+  if(!confirm('Hapus SEMUA riwayat transaksi kasir ('+trxList.length+' transaksi)? Tindakan ini tidak bisa dibatalkan.')) return;
+  const ok=await requestAdminPin('membersihkan semua riwayat transaksi');
+  if(!ok) return;
+  const btn=document.getElementById('btnBersihkanRiwayatKasir');
+  btn.disabled=true;
+  try{
+    const ids=trxList.map(t=>t.id);
+    const CHUNK=450; // batas aman per batch Firestore (maks 500 operasi)
+    for(let i=0;i<ids.length;i+=CHUNK){
+      const batch=writeBatch(db);
+      ids.slice(i,i+CHUNK).forEach(id=>batch.delete(doc(colTransactions,id)));
+      await batch.commit();
+    }
+    toast('Semua riwayat transaksi kasir berhasil dibersihkan');
+  }catch(e){ toast('Gagal membersihkan riwayat: '+e.message); }
+  finally{ btn.disabled=false; }
+};
+
+/* ---- Edit riwayat transaksi (ubah qty/harga item & uang bayar) ---- */
+let editTrxId=null;
+let editTrxItems=[];
+window.editTrxKasir=async (id)=>{
+  const t=trxList.find(x=>x.id===id);
+  if(!t) return;
+  const ok=await requestAdminPin('mengedit riwayat transaksi');
+  if(!ok) return;
+  editTrxId=id;
+  editTrxItems=t.items.map(it=>({...it}));
+  document.getElementById('et-noTrx').textContent=t.noTransaksi;
+  document.getElementById('et-bayar').value=formatRupiah(t.bayar);
+  renderEditTrxItems();
+  openModal('modalEditTrx');
+};
+function renderEditTrxItems(){
+  const wrap=document.getElementById('et-itemsWrap');
+  if(editTrxItems.length===0){
+    wrap.innerHTML='<div class="empty-state"><div class="ic">🛒</div>Tidak ada barang di transaksi ini</div>';
+    recalcEditTrx();
+    return;
+  }
+  wrap.innerHTML=editTrxItems.map((it,i)=>`
+    <div class="cart-item" style="align-items:flex-start;">
+      <div style="flex:1;">
+        <div class="ci-name">${it.nama}</div>
+        <div class="grid grid-2" style="margin-top:8px;gap:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Qty</label>
+            <input type="text" inputmode="numeric" value="${it.qty}" onchange="updateEditTrxQty(${i},this.value)">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Harga</label>
+            <input type="text" inputmode="numeric" class="et-harga-input" data-idx="${i}" value="${formatRupiah(it.harga)}">
+          </div>
+        </div>
+      </div>
+      <button class="ci-remove" onclick="removeEditTrxItem(${i})">🗑</button>
+    </div>`).join('');
+  wrap.querySelectorAll('.et-harga-input').forEach(el=>{
+    el.addEventListener('input',(e)=>{
+      liveRupiahFormat(e);
+      const idx=parseInt(el.dataset.idx,10);
+      editTrxItems[idx].harga=parseNum(el.value);
+      recalcEditTrx();
+    });
+  });
+  recalcEditTrx();
+}
+window.updateEditTrxQty=(i,val)=>{
+  const qty=parseNum(val);
+  if(qty<=0){ removeEditTrxItem(i); return; }
+  editTrxItems[i].qty=qty;
+  recalcEditTrx();
+};
+window.removeEditTrxItem=(i)=>{
+  editTrxItems.splice(i,1);
+  renderEditTrxItems();
+};
+function recalcEditTrx(){
+  const total=editTrxItems.reduce((a,it)=>a+it.harga*it.qty,0);
+  const bayar=parseNum(document.getElementById('et-bayar').value);
+  const kembalian=bayar-total;
+  document.getElementById('et-total').textContent=formatRupiah(total);
+  document.getElementById('et-kembalian').textContent=formatRupiah(kembalian>0?kembalian:0);
+}
+document.getElementById('et-bayar').addEventListener('input',(e)=>{ liveRupiahFormat(e); recalcEditTrx(); });
+document.getElementById('btnSimpanEditTrx').onclick=async ()=>{
+  if(!editTrxId) return;
+  if(editTrxItems.length===0){ toast('Transaksi harus memiliki minimal 1 barang'); return; }
+  const total=editTrxItems.reduce((a,it)=>a+it.harga*it.qty,0);
+  const bayar=parseNum(document.getElementById('et-bayar').value);
+  if(bayar<total){ toast('Uang bayar kurang dari total'); return; }
+  const kembalian=bayar-total;
+  const btn=document.getElementById('btnSimpanEditTrx');
+  btn.disabled=true;
+  try{
+    await updateDoc(doc(colTransactions,editTrxId),{
+      items:editTrxItems.map(it=>({kode:it.kode,nama:it.nama,harga:it.harga,qty:it.qty})),
+      subtotal:total, total, paid:bayar, change:kembalian,
+      updatedAt:serverTimestamp()
+    });
+    closeModal('modalEditTrx');
+    toast('Perubahan transaksi berhasil disimpan');
+  }catch(e){ toast('Gagal menyimpan perubahan: '+e.message); }
+  finally{ btn.disabled=false; }
+};
+
+/* ===================== MODAL HELPERS ===================== */
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){
+  document.getElementById(id).classList.remove('show');
+  if(id==='modalScan') stopScanner();
+  if(id==='modalPin' && pinResolve){
+    const resolve=pinResolve; pinResolve=null; pinEntered='';
+    resolve(false);
+  }
+}
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.onclick=()=>closeModal(btn.dataset.close);
+});
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',(e)=>{if(e.target===bg) closeModal(bg.id);});
+});
+
+/* ===================== SUBSCRIBE REALTIME FIRESTORE ===================== */
+/* products: barang bertambah/berubah di satu perangkat langsung tampil di semua perangkat */
+onSnapshot(colProducts,{includeMetadataChanges:true},(snap)=>{
+  barangList=snap.docs.map(d=>{
+    const x=d.data({serverTimestamps:'estimate'});
+    return {kode:d.id, nama:x.name||'', harga:x.price||0, stok:x.stock||0, kategori:x.category||'Lainnya'};
+  }).sort((a,b)=>a.nama.localeCompare(b.nama));
+  renderDashboard(); renderBarangTable(); renderProdGrid(); renderCart();
+  updateSyncStatus(snap.metadata.fromCache);
+},(err)=>{ console.error('products onSnapshot error',err); toast('Gagal memuat data barang'); });
+
+/* transactions: transaksi kasir di HP langsung muncul di laptop, dan sebaliknya */
+const qTrx=query(colTransactions,orderBy('createdAt','desc'));
+onSnapshot(qTrx,{includeMetadataChanges:true},(snap)=>{
+  trxList=snap.docs.map(d=>{
+    const x=d.data({serverTimestamps:'estimate'});
+    const dateObj=x.createdAt?x.createdAt.toDate():new Date();
+    const {tanggal,jam}=fmtTanggalJam(dateObj);
+    return {
+      id:d.id, noTransaksi:x.transactionNumber||d.id, items:x.items||[],
+      total:x.total||0, bayar:x.paid||0, kembalian:x.change||0,
+      tanggal, jam, isoDate:dateObj.toISOString()
+    };
+  });
+  renderDashboard(); renderDataSection();
+},(err)=>{ console.error('transactions onSnapshot error',err); });
+
+/* palm_transactions: riwayat timbangan sawit realtime */
+const qSawit=query(colPalmTransactions,orderBy('createdAt','desc'));
+onSnapshot(qSawit,{includeMetadataChanges:true},(snap)=>{
+  sawitList=snap.docs.map(d=>{
+    const x=d.data({serverTimestamps:'estimate'});
+    const dateObj=x.createdAt?x.createdAt.toDate():new Date();
+    const {tanggal,jam}=fmtTanggalJam(dateObj);
+    return {
+      id:d.id, noTransaksi:x.transactionNumber||d.id, pemilik:x.ownerName||'',
+      petugas:x.officerName||'', namaBarang:x.itemName||'Buah Sawit Segar',
+      berat:x.weight||0, harga:x.pricePerKg||0, total:x.total||0,
+      tanggal, jam, isoDate:dateObj.toISOString()
+    };
+  });
+  renderDashboard(); renderRiwayat(); renderDataSection();
+},(err)=>{ console.error('palm_transactions onSnapshot error',err); });
+
+/* settings: nama toko, penjual, dan tema tersinkron lintas perangkat */
+onSnapshot(refSettings,async (snap)=>{
+  if(snap.exists()){
+    settings={...settings,...snap.data()};
+  }else{
+    await setDoc(refSettings,settings).catch(()=>{});
+  }
+  applyTheme();
+},(err)=>{ console.error('settings onSnapshot error',err); });
+
+/* ===================== BACKUP / RESTORE (cadangan lokal tambahan) ===================== */
+document.getElementById('btnBackup').onclick=()=>{
+  const backup={barang:barangList,transaksi:trxList,sawit:sawitList,settings,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`kasirpro-backup-${todayYMD()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup berhasil diunduh (cadangan lokal, data utama tetap di Firestore)');
+};
+document.getElementById('btnRestore').onclick=()=>document.getElementById('fileRestore').click();
+document.getElementById('fileRestore').addEventListener('change',(e)=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=async (ev)=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!confirm('Restore akan menulis ulang data barang ke Firestore berdasarkan file backup ini. Lanjutkan?')) return;
+      const items=data.barang||[];
+      for(const b of items){
+        await setDoc(doc(colProducts,b.kode),{
+          barcode:b.kode, name:b.nama, price:b.harga, stock:b.stok, category:b.kategori, updatedAt:serverTimestamp()
+        });
+      }
+      toast('Data barang berhasil dipulihkan ke Firestore');
+    }catch(err){toast('File backup tidak valid');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+
+/* ===================== INIT ===================== */
+applyTheme();
+tickClock();
+renderDashboard();
+renderBarangTable();
+renderProdGrid();
+renderCart();
+recalcSawit();
+updateSawitDateTime();
+renderRiwayat();
+renderDataSection();
+goTo('dashboard');
+</script>
+
+</body>
+</html>
